@@ -1,0 +1,41 @@
+{
+  "name": "codeatlas",
+  "version": "0.1.0",
+  "description": "Local JS and TS project index for coding assistants",
+  "type": "module",
+  "bin": {
+    "codeatlas": "./dist/cli.js"
+  },
+  "exports": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc",
+    "models": "node scripts/models.js embedding",
+    "models:benchmark": "node scripts/models.js embedding benchmark",
+    "benchmark:inference": "npm run build && node test/inference.js",
+    "benchmark:project": "npm run build && node test/projects.js",
+    "benchmark": "npm run build && node test/benchmark.js",
+    "test": "npm run build && node --test test/*.test.js",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "chokidar": "^4.0.3",
+    "commander": "^14.0.3",
+    "ignore": "^7.0.18",
+    "js-tiktoken": "^1.0.21",
+    "typescript": "^5.9.3",
+    "zod": "3.25"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "prettier": "^3.10.3"
+  }
+}
