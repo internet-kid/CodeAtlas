@@ -7,8 +7,8 @@ CodeAtlas builds a local index of JavaScript and TypeScript projects. Find the c
 Use Node.js 24 or later. Run these commands from a checkout of this repository. The unscoped npm package named `codeatlas` belongs to a different project.
 
 ```sh
-npm ci
-npm test
+npm ci --workspaces=false
+npm run build:cli
 node dist/cli.js init
 node dist/cli.js map
 node dist/cli.js search getContext
@@ -16,7 +16,7 @@ node dist/cli.js context getContext --tokens 500
 node dist/cli.js impact src/parser.ts
 ```
 
-`npm test` builds the package before running the tests. Use `npm run build` to compile it separately. To work with another project, put `--root` before the command.
+To work with another project, put `--root` before the command.
 
 ```sh
 node dist/cli.js --root /path/to/app update
@@ -26,6 +26,37 @@ node dist/cli.js --root /path/to/app context "remove archived alerts" --depth 2 
 node dist/cli.js --root /path/to/app dependencies src/App.tsx --depth 3
 node dist/cli.js --root /path/to/app watch
 ```
+
+## Packages in 0.2.0
+
+| Package | Provides |
+| --- | --- |
+| `@internet-kid/codeatlas` | CLI, JavaScript API, index, task search, dependencies and context |
+| `@internet-kid/codeatlas-mcp` | Optional stdio server for `codeatlas mcp` |
+| `@internet-kid/codeatlas-embeddings` | Optional `codeatlas models` command, semantic and hybrid modes |
+
+Use local tarballs until the scoped packages are published. To build all three from this checkout, run the following commands with npm.
+
+```sh
+npm ci
+npm run build
+npm pack --workspaces --include-workspace-root
+```
+
+From your application directory, replace the path with the checkout location. Install either optional package independently alongside the CLI.
+
+```sh
+atlas=/absolute/path/to/CodeAtlas
+npm install -D "$atlas/internet-kid-codeatlas-0.2.0.tgz"
+npx --no-install codeatlas init
+# Optional MCP server
+npm install -D "$atlas/internet-kid-codeatlas-mcp-0.2.0.tgz"
+# Optional local vectors
+npm install -D "$atlas/internet-kid-codeatlas-embeddings-0.2.0.tgz"
+npx --no-install codeatlas models
+```
+
+For development, `npm ci` links both workspaces. Run `npm test` to build and test them. Run `npm run test:packages` to check isolated tarball installs. The CLI-only checkout above skips both workspaces. If upgrading a 0.1 checkout, rerun `npm ci` and `npm run build` to keep all features and the existing Codex command.
 
 ## Choosing a search mode
 
@@ -74,7 +105,7 @@ Pass a dedicated `cacheDir` to `CodeAtlas.open` to keep the index outside the pr
 
 ## Local embeddings
 
-From the repository root, download the pinned multilingual-e5-small q8 model with curl. The files take about 130 MiB under `.codeatlas/models/embedding`. Search runs offline. If you launch from another directory, set `CODEATLAS_MODEL` to the absolute model directory in your shell or MCP configuration.
+With the embeddings workspace built, download the pinned multilingual-e5-small q8 model with curl. The files take about 130 MiB under `.codeatlas/models/embedding`. Search runs offline. If you launch from another directory, set `CODEATLAS_MODEL` to the absolute model directory in your shell or MCP configuration.
 
 ```sh
 npm run models
@@ -94,14 +125,14 @@ CodeAtlas embeds a symbol's name, path and selected terms from comments and code
 
 ## Codex and MCP
 
-After building and downloading the embedding model, register the server from the CodeAtlas checkout. Skip registration if the server is already configured.
+After building the MCP workspace, register the server from the CodeAtlas checkout. Skip registration if the server is already configured. The model path is optional and only needed for semantic and hybrid queries.
 
 ```sh
 codex mcp add codeatlas --env CODEATLAS_MODEL="$PWD/.codeatlas/models/embedding" --env CODEATLAS_CACHE_BASE="$PWD/.codeatlas/workspaces" -- "$(command -v node)" "$PWD/dist/cli.js" mcp
 codex mcp get codeatlas
 ```
 
-The server uses the client's working directory and starts indexing on the first tool call. `CODEATLAS_CACHE_BASE` keeps each project's cache in a separate directory. In a new project session, ask Codex to call `codeatlas.context` in hybrid mode. To unregister the server, run `codex mcp remove codeatlas`. See the [Codex MCP guide](https://developers.openai.com/codex/mcp/).
+The server uses the client's working directory and starts indexing on the first tool call. `CODEATLAS_CACHE_BASE` keeps each project's cache in a separate directory. In a new project session, ask Codex to call `codeatlas.context` in auto mode. To unregister the server, run `codex mcp remove codeatlas`. See the [Codex MCP guide](https://developers.openai.com/codex/mcp/).
 
 Other stdio clients can use an explicit project root.
 
@@ -149,3 +180,17 @@ The English queries reproduced the original retrieval totals. Earlier versions o
 ## Limitations
 
 CodeAtlas indexes TS, JS, TSX, JSX, CJS, MJS, CTS and MTS. It supports root tsconfig.json or jsconfig.json, first-level project references within the root, relative paths and literal imports. It skips symbolic links, common build folders, node_modules and ignored paths. Computed paths, bundler plugins and some CommonJS exports remain unresolved. Shadowed names can cause false matches. Namespace imports appear in the file graph but do not expand into individual definitions. Large-repository scan performance remains unmeasured.
+
+## Project website
+
+The React and UI SDK site uses a separate dependency tree. From a full Git checkout with tags, run the following commands.
+
+```sh
+git fetch --tags
+npm --prefix website ci
+npm run site
+```
+
+`npm run site:build` type-checks and generates a static site in `website/dist`. The changelog reads reachable `vX.Y.Z` tags at build time. Use an annotated tag with a title and one change per line. Entries without notes fall back to commit subjects. Dates come from the tagged commits. An untagged package version appears as a preview. Restart the dev server or rebuild after tagging.
+
+Run `npm --prefix website exec -- playwright install chromium --only-shell` and `npm run site:test` for browser checks. Set `CHROMIUM_PATH` to use an existing Chromium executable.

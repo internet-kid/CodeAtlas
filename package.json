@@ -1,6 +1,6 @@
 {
-  "name": "codeatlas",
-  "version": "0.1.0",
+  "name": "@internet-kid/codeatlas",
+  "version": "0.2.0",
   "description": "Local JS and TS project index for coding assistants",
   "type": "module",
   "bin": {
@@ -15,27 +15,45 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc",
-    "models": "node scripts/models.js embedding",
-    "models:benchmark": "node scripts/models.js embedding benchmark",
+    "build": "npm run build:cli && npm run build --workspaces",
+    "models": "node dist/cli.js models",
+    "models:benchmark": "npm run models && node scripts/models.js benchmark",
     "benchmark:inference": "npm run build && node test/inference.js",
     "benchmark:project": "npm run build && node test/projects.js",
     "benchmark": "npm run build && node test/benchmark.js",
     "test": "npm run build && node --test test/*.test.js",
-    "prepack": "npm run build"
+    "prepack": "npm run build:cli",
+    "build:cli": "node scripts/clean-cli.js && tsc -p tsconfig.json",
+    "site": "npm --prefix website run dev",
+    "site:build": "npm --prefix website run build",
+    "site:test": "npm --prefix website test",
+    "test:packages": "npm run build && node scripts/test-packages.js"
   },
   "dependencies": {
-    "@huggingface/transformers": "^3.8.1",
-    "@modelcontextprotocol/sdk": "^1.32.3",
     "chokidar": "^4.0.3",
     "commander": "^14.0.3",
     "ignore": "^7.0.18",
     "js-tiktoken": "^1.0.21",
-    "typescript": "^5.9.3",
-    "zod": "3.25"
+    "typescript": "^5.9.3"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
     "prettier": "^3.10.3"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "repository": "github:internet-kid/CodeAtlas",
+  "peerDependencies": {
+    "@internet-kid/codeatlas-mcp": "^0.2.0",
+    "@internet-kid/codeatlas-embeddings": "^0.2.0"
+  },
+  "peerDependenciesMeta": {
+    "@internet-kid/codeatlas-mcp": {
+      "optional": true
+    },
+    "@internet-kid/codeatlas-embeddings": {
+      "optional": true
+    }
   }
 }

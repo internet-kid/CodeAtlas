@@ -1,11 +1,11 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import type { CodeAtlas } from "./index.js";
+import type { CodeAtlas } from "@internet-kid/codeatlas";
 
 export async function serve(open: () => CodeAtlas) {
   const server = new McpServer(
-    { name: "codeatlas", version: "0.1.0" },
+    { name: "codeatlas", version: "0.2.0" },
     {
       instructions:
         "Local JS/TS index for the current workspace. Use context first for focused code, search for alternatives, impact for callers and dependencies for imports. Verify surrounding code before editing partial snippets.",

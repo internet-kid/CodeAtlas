@@ -2,10 +2,6 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 const models = {
-  embedding: [
-    "Xenova/multilingual-e5-small",
-    "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
-  ],
   benchmark: [
     "onnx-community/Qwen2.5-0.5B-Instruct",
     "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",

@@ -1,4 +1,5 @@
-import { rank, type VectorMode } from "./semantic.js";
+import { loadAddon } from "./addons.js";
+type VectorMode = "semantic" | "hybrid";
 import { terms as queryTerms, taskSearch } from "./task.js";
 import fs from "node:fs";
 import path from "node:path";
@@ -263,7 +264,15 @@ export class CodeAtlas {
   async searchSemantic(query: string, mode: VectorMode = "hybrid") {
     const snapshot = this.entries;
     const stats = { queryTokens: 0, passageTokens: 0, embedded: 0, cached: 0 };
-    const rows = await rank(snapshot, query, mode, this.cacheDir, stats);
+    const { rank } = await loadAddon("embeddings");
+    const rows: ReturnType<CodeAtlas["search"]> = await rank(
+      snapshot,
+      mode === "hybrid" ? taskSearch(snapshot, query) : [],
+      query,
+      mode,
+      this.cacheDir,
+      stats,
+    );
     this.vectorStats = stats;
     if (this.entries !== snapshot)
       throw Error("Index changed during retrieval, retry");

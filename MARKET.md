@@ -24,9 +24,9 @@ This comparison draws on published documentation. We have not benchmarked these 
 
 ## Before publishing to npm
 
-- Choose an npm scope and check the executable name.
-- The development installation measured 456 MiB including dev dependencies. The two ONNX runtimes accounted for about 299 MiB. Measure a clean tarball installation before release.
-- The package excludes scripts/models.js. Add a model download command accessible through the installed binary and test npm and Yarn outside the checkout.
+- Version 0.2.0 uses the proposed `@internet-kid` scope and keeps the `codeatlas` executable. Confirm scope ownership before publishing.
+- The CLI tarball installed with npm used about 45 MiB including dependencies on the development Mac. The earlier 456 MiB development checkout included build tools and both ONNX runtimes, so the two sizes measure different setups.
+- The embeddings package provides `codeatlas models`. The isolated package test covers npm. Yarn installation remains to be verified.
 - Node.js 24+ is currently required. Evaluate running the CLI with a separate supported runtime for teams on older versions.
 
 ## Proposed experiment

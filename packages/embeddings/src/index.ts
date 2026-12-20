@@ -2,10 +2,17 @@ import path from "node:path";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import type { parse } from "./parser.js";
-import { taskSearch } from "./task.js";
-
-type Doc = ReturnType<typeof parse> & { file: string };
+import type { CodeAtlas } from "@internet-kid/codeatlas";
+type Doc = {
+  file: string;
+  symbols: {
+    name: string;
+    line: number;
+    end: number;
+    keywords: string[];
+    comments: string[];
+  }[];
+};
 export type VectorMode = "semantic" | "hybrid";
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 async function loadModel(dir: string) {
@@ -20,7 +27,7 @@ let current: { key: string; model: ReturnType<typeof loadModel> } | undefined;
 function getModel(dir: string) {
   if (!fs.existsSync(path.join(dir, "onnx/model_quantized.onnx")))
     throw Error(
-      "Local E5 model missing. Run npm run models in CodeAtlas or set CODEATLAS_MODEL.",
+      "Local E5 model missing. Run codeatlas models or set CODEATLAS_MODEL.",
     );
   const key = hash(
     JSON.stringify([
@@ -41,6 +48,7 @@ function getModel(dir: string) {
 }
 export async function rank(
   entries: Doc[],
+  rows: ReturnType<CodeAtlas["search"]>,
   query: string,
   mode: VectorMode,
   cacheDir: string,
@@ -77,7 +85,6 @@ export async function rank(
   const id = (file: string, line: number, name: string) =>
     JSON.stringify([file, line, name]);
   if (mode === "hybrid") {
-    const rows = taskSearch(entries, query);
     for (const row of rows)
       for (const h of row.hits)
         lexical.set(id(row.file, h.line, h.name), h.score / rows[0].score);
@@ -147,4 +154,42 @@ export async function rank(
       return { file, hits, score: hits[0].score };
     })
     .sort((a, b) => b.score - a.score);
+}
+
+export async function downloadModel() {
+  const { execFileSync } = await import("node:child_process");
+  const dir = path.resolve(
+    process.env.CODEATLAS_MODEL ?? ".codeatlas/models/embedding",
+  );
+  fs.mkdirSync(path.join(dir, "onnx"), { recursive: true });
+  for (const file of [
+    "config.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "onnx/model_quantized.onnx",
+  ]) {
+    const dest = path.join(dir, file);
+    if (fs.existsSync(dest)) continue;
+    const tmp = dest + "." + process.pid + ".part";
+    console.log("Downloading", file);
+    try {
+      execFileSync(
+        "curl",
+        [
+          "-fsSL",
+          "--retry",
+          "3",
+          "-o",
+          tmp,
+          "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/" +
+            file,
+        ],
+        { stdio: "inherit" },
+      );
+      fs.renameSync(tmp, dest);
+    } finally {
+      fs.rmSync(tmp, { force: true });
+    }
+  }
+  console.log("E5 model ready at", dir);
 }
