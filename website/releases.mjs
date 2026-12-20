@@ -3,10 +3,13 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
-export function releases(cwd = root) {
+export function releases(
+  cwd = root,
+  releasedOnly = process.env.CODEATLAS_RELEASES_ONLY === "1",
+) {
   const git = (...args) =>
     execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
-  const tags = git("tag", "--merged", "HEAD", "--sort=-version:refname")
+  const tags = git("tag", "--sort=-version:refname")
     .split("\n")
     .filter((t) => /^v\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(t));
   const items = tags.map((tag) => {
@@ -36,6 +39,11 @@ export function releases(cwd = root) {
     }
     return { tag, sha, date, title, notes };
   });
+  if (releasedOnly) {
+    if (!items.length)
+      throw new Error("Fetch release tags before building Pages");
+    return items;
+  }
   const current =
     "v" + JSON.parse(readFileSync(join(cwd, "package.json"), "utf8")).version;
   if (!tags.includes(current)) {

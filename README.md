@@ -1,5 +1,7 @@
 # CodeAtlas
 
+[Website](https://internet-kid.github.io/CodeAtlas/) · [Changelog](https://internet-kid.github.io/CodeAtlas/#changelog)
+
 CodeAtlas builds a local index of JavaScript and TypeScript projects. Find the code behind a task, trace imports, and give a coding assistant the relevant definitions within a token budget. Use the CLI, the JavaScript API, or the optional MCP server.
 
 ## Quick start
@@ -191,6 +193,20 @@ npm --prefix website ci
 npm run site
 ```
 
-`npm run site:build` type-checks and generates a static site in `website/dist`. The changelog reads reachable `vX.Y.Z` tags at build time. Use an annotated tag with a title and one change per line. Entries without notes fall back to commit subjects. Dates come from the tagged commits. An untagged package version appears as a preview. Restart the dev server or rebuild after tagging.
+`npm run site:build` type-checks and generates a static site in `website/dist`. The changelog reads `vX.Y.Z` tags at build time. Use an annotated tag with a title and one change per line. Entries without notes fall back to commit subjects. Dates come from the tagged commits. An untagged package version appears as a preview. Restart the dev server or rebuild after tagging.
 
 Run `npm --prefix website exec -- playwright install chromium --only-shell` and `npm run site:test` for browser checks. Set `CHROMIUM_PATH` to use an existing Chromium executable.
+
+### Publishing the changelog
+
+[GitHub Actions](https://github.com/internet-kid/CodeAtlas/actions/workflows/pages.yml) deploys the site from `master` on website changes, version tag pushes and GitHub release publication. The Pages build fetches all tags and excludes untagged previews. Only the static output of `website/dist` is published.
+
+After merging the release commit and updating the package versions, tag that commit. Replace the example version and notes below with the actual changes.
+
+```sh
+git tag -a v0.3.0 -m "Release title" -m "- First change
+- Second change"
+git push origin refs/tags/v0.3.0
+```
+
+The tag message is the source of the changelog. Editing the description of a GitHub Release does not change it. For a manual rebuild, select **Run workflow** on `master`. To reproduce the public build locally, run `CODEATLAS_RELEASES_ONLY=1 npm run site:build` with a full clone.
