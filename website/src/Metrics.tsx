@@ -73,10 +73,10 @@ export function Metrics() {
     warm = median(pairs.map((p) => p.autoMs));
   const [metric, setMetric] = useState("total");
   return (
-    <section id="benchmarks" className="split study">
+    <section id="archive" className="split study">
       <div>
         <div className="study-label">CODEX CLI / {runs.length} SESSIONS</div>
-        <h2>Benchmarks</h2>
+        <h2>0.4.0 archive</h2>
         <p>
           Three tools, two React projects. Each agent got the same task
           description without function names or file paths.

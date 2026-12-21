@@ -59,5 +59,19 @@
     "@internet-kid/codeatlas-embeddings": {
       "optional": true
     }
-  }
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "code-search",
+    "code-intelligence",
+    "typescript",
+    "javascript",
+    "coding-agents",
+    "codex",
+    "claude-code",
+    "cursor",
+    "dependency-graph",
+    "context-engineering",
+    "cli"
+  ]
 }

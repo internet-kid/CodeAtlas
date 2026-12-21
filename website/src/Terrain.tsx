@@ -55,7 +55,7 @@ function draw(ctx: CanvasRenderingContext2D, dark: boolean) {
       ctx.stroke();
     }
   }
-  const n = 78;
+  const n = 88;
   const at = (i: number, j: number): Point =>
     project((i * 2) / n - 1, (j * 2) / n - 1);
   ctx.setLineDash([2, 4]);
@@ -100,55 +100,81 @@ function draw(ctx: CanvasRenderingContext2D, dark: boolean) {
         c = bottom[j + 1],
         d = bottom[j];
       const color = z > 132 ? hot : ink;
-      const opacity = Math.min(0.83, 0.19 + z / 230);
+      const opacity = Math.min(0.83, 0.25 + z / 210);
       if (z > 125) path([a, b, c, d], hot, (z - 125) / 310, 0, true);
-      path([b, c, d], color, opacity, 0.79);
+      path([b, c, d], color, opacity, 0.92);
       path([a, c], color, opacity * 0.48, 0.6);
     }
   }
-  function dot([x, y]: Point, r: number, fill: string) {
-    ctx.globalAlpha = 1;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = fill;
-    ctx.fill();
-  }
-  const route = [labels[0], labels[1], labels[3], labels[2]];
-  for (let i = 1; i < route.length; i++) {
-    const [a, b] = route[i - 1],
-      [x, y] = route[i];
-    const points = Array.from({ length: 61 }, (_, j) =>
-      project(a + ((x - a) * j) / 60, b + ((y - b) * j) / 60),
-    );
-    path(points, hot, 0.88, 1.8);
-  }
-  for (const [u, v, , rise] of labels) {
-    const p = project(u, v);
-    path([p, [p[0], p[1] - rise]], hot, 1, 1.25);
-    dot(p, 7, hot);
-    dot(p, 3, paper);
-  }
 }
-export function Terrain({ dark }: { dark: boolean }) {
+export function Terrain({
+  dark,
+  files,
+  active,
+}: {
+  dark: boolean;
+  files: string[];
+  active: number;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const canvas = ref.current!;
-    const ctx = canvas.getContext("2d")!;
+    const ctx = ref.current!.getContext("2d")!;
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.clearRect(0, 0, 700, 510);
     draw(ctx, dark);
   }, [dark]);
+  const route = [
+    [0, 1, 3, 2],
+    [2, 0, 1, 3],
+    [3, 1, 0, 2],
+  ][active].map((i) => labels[i]);
+  const path = route
+    .slice(1)
+    .flatMap(([x, y], i) => {
+      const [a, b] = route[i];
+      return Array.from({ length: 61 }, (_, j) =>
+        project(a + ((x - a) * j) / 60, b + ((y - b) * j) / 60).join(","),
+      );
+    })
+    .join(" ");
   return (
     <div className="terrain" aria-hidden="true">
       <canvas width="1400" height="1020" ref={ref} />
-      {labels.map(([u, v, label, rise]) => {
+      <svg key={active} className="route" viewBox="0 0 700 510" fill="none">
+        <polyline
+          points={path}
+          pathLength={1}
+          stroke="var(--orange)"
+          style={{ strokeWidth: 3 }}
+        />
+        {route.map(([u, v, label, rise], i) => {
+          const [x, y] = project(u, v);
+          return (
+            <g className={"pin pin" + i} key={label}>
+              <path d={`M${x},${y}v-${rise}`} stroke="var(--orange)" />
+              <circle cx={x} cy={y} r={13} fill="var(--orange)" opacity=".16" />
+              <circle
+                cx={x}
+                cy={y}
+                r={7}
+                fill="var(--orange)"
+                stroke="var(--bg)"
+              />
+              <circle cx={x} cy={y} r={2.5} fill="white" />
+            </g>
+          );
+        })}
+      </svg>
+      {route.map(([u, v, , rise], i) => {
         const [x, y] = project(u, v);
         return (
           <span
-            key={label}
+            key={files[i]}
+            className={"pin pin" + i}
             style={{ left: x / 7 + "%", top: (y - rise) / 5.1 + "%" }}
           >
-            {label}
+            <b>{i + 1}</b>
+            {files[i]}
           </span>
         );
       })}

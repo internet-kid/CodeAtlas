@@ -6,6 +6,10 @@ on:
     tags: ['v*.*.*']
     paths:
       - 'website/**'
+      - 'LICENSE'
+      - 'test/holdout-usage.json'
+      - 'test/behavior-usage.json'
+      - 'test/blind-usage.json'
       - 'test/cross-usage.json'
       - 'test/cross-latency.json'
       - 'test/sandbox-usage.json'
@@ -41,6 +45,8 @@ jobs:
       - run: npm run site:build
         env:
           CODEATLAS_RELEASES_ONLY: '1'
+          CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_WEB_ANALYTICS_TOKEN }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: website/dist
