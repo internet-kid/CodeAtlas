@@ -55,7 +55,14 @@ try {
   ])
     assert.equal(has(dep), false, dep);
   console.log(run("du", ["-sh", "node_modules"]).trim(), "CLI only");
-  assert.equal(cli("--version").trim(), "0.5.0");
+  const installed = path.join(dir, "node_modules/@internet-kid/codeatlas");
+  const manifest = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  assert.equal(cli("--version").trim(), manifest.version);
+  for (const file of ["README.md", "LICENSE"])
+    assert.deepEqual(
+      fs.readFileSync(path.join(installed, file)),
+      fs.readFileSync(file),
+    );
   cli("setup", "--agents", "all");
   assert.match(
     fs.readFileSync(path.join(dir, "AGENTS.md"), "utf8"),

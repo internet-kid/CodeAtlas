@@ -1,6 +1,6 @@
 {
   "name": "@internet-kid/codeatlas",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Local JS and TS project index for coding assistants",
   "type": "module",
   "bin": {

@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 
 const program = new Command()
   .name("codeatlas")
-  .version("0.5.0")
+  .version("0.5.1")
   .addHelpText(
     "after",
     '\nQuick start: codeatlas "describe a change" [--tokens 1500]\nNo init needed. Use --pick 2 to inspect an alternative.',

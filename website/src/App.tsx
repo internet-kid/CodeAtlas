@@ -225,7 +225,7 @@ npx codeatlas edit "fix article pagination" --auto-daemon`,
     label: "MCP",
     description:
       "Build the optional MCP server from source and connect it to Codex.",
-    cmd: `git clone --branch v0.5.0 ${repo}.git
+    cmd: `git clone --branch v0.5.1 ${repo}.git
 cd CodeAtlas
 npm ci
 npm run build
@@ -235,7 +235,7 @@ codex mcp add codeatlas -- "$(command -v node)" "$PWD/dist/cli.js" mcp`,
     label: "Embeddings",
     description:
       "Build the optional embeddings package from source and download the local E5 model once. Queries run offline.",
-    cmd: `git clone --branch v0.5.0 ${repo}.git
+    cmd: `git clone --branch v0.5.1 ${repo}.git
 cd CodeAtlas
 npm ci
 npm run build

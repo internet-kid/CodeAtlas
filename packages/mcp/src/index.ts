@@ -5,7 +5,7 @@ import type { CodeAtlas } from "@internet-kid/codeatlas";
 
 export async function serve(open: () => CodeAtlas) {
   const server = new McpServer(
-    { name: "codeatlas", version: "0.5.0" },
+    { name: "codeatlas", version: "0.5.1" },
     {
       instructions:
         "Local JS/TS index for the current workspace. Use brief for tasks, context for focused code, search for alternatives, impact for callers and dependencies for imports. Verify surrounding code before editing partial snippets.",

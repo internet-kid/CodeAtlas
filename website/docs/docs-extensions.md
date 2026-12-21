@@ -11,7 +11,7 @@ Build the MCP server or local E5 embeddings from a matching source checkout. Onl
 Only the CLI is published on npm. MCP and embeddings are optional source builds. To build local packages, clone the matching version and run the following commands.
 
 ```sh
-git clone --branch v0.5.0 https://github.com/internet-kid/CodeAtlas.git
+git clone --branch v0.5.1 https://github.com/internet-kid/CodeAtlas.git
 cd CodeAtlas
 npm ci
 npm run build
@@ -22,12 +22,12 @@ From your application directory, replace the path with the checkout location. In
 
 ```sh
 atlas=/absolute/path/to/CodeAtlas
-npm install -D "$atlas/internet-kid-codeatlas-0.5.0.tgz"
+npm install -D "$atlas/internet-kid-codeatlas-0.5.1.tgz"
 npx --no-install codeatlas "validate email"
 # Optional MCP server
-npm install -D "$atlas/internet-kid-codeatlas-mcp-0.5.0.tgz"
+npm install -D "$atlas/internet-kid-codeatlas-mcp-0.5.1.tgz"
 # Optional local vectors
-npm install -D "$atlas/internet-kid-codeatlas-embeddings-0.5.0.tgz"
+npm install -D "$atlas/internet-kid-codeatlas-embeddings-0.5.1.tgz"
 npx --no-install codeatlas models
 ```
 

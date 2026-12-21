@@ -12,6 +12,8 @@ Find the files behind a JavaScript or TypeScript change. Describe a task and Cod
 
 [Documentation](https://codeatlas.internetkid.me/docs/) · [Playground](https://codeatlas.internetkid.me/#commands) · [Benchmarks](https://codeatlas.internetkid.me/benchmarks/) · [Changelog](https://codeatlas.internetkid.me/changelog/)
 
+**New in 0.5.1** — Windows users now get cross-file references when TypeScript returns paths with forward slashes. The npm archive includes the [MITNC-1.0 license](https://codeatlas.internetkid.me/license/).
+
 ## Quick start
 
 From your project root with Node.js 24 or later, install the CLI and describe a change in your own words.
@@ -23,7 +25,7 @@ npx codeatlas edit "Fix session token refresh" --tokens 600
 
 `edit` prints context and leaves your source files unchanged. The first run builds a local index. Add `.codeatlas/` to `.gitignore`.
 
-[![Recorded CLI output for the session refresh task, showing the relevant lines in the sample app](https://codeatlas.internetkid.me/demo.gif)](website/example)
+[![Recorded CLI output for the session refresh task, showing the relevant lines in the sample app](https://codeatlas.internetkid.me/demo.gif)](https://github.com/internet-kid/CodeAtlas/tree/v0.5.1/website/example)
 
 ## Connect your agent
 
@@ -63,7 +65,9 @@ We froze 0.5.0 and ran four consecutive changes on each of Memos and Outline in 
 
 Results depend on tasks, model and cache. GitNexus returned no matches on all eight queries in this configuration, so we excluded it from this table. [Methods and raw results](https://codeatlas.internetkid.me/benchmarks/) · [GitNexus diagnostics](https://codeatlas.internetkid.me/comparisons/codeatlas-vs-gitnexus/)
 
-## Packages in 0.5.0
+<a id="packages-in-050"></a>
+
+## Packages in 0.5.1
 
 Only `@internet-kid/codeatlas` is published to npm. Both optional extensions build from this repository. [Build instructions](https://codeatlas.internetkid.me/docs/extensions/)
 
