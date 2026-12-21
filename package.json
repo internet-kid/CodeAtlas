@@ -1,6 +1,6 @@
 {
   "name": "@internet-kid/codeatlas",
-  "version": "0.2.0",
+  "version": "0.5.0",
   "description": "Local JS and TS project index for coding assistants",
   "type": "module",
   "bin": {
@@ -43,10 +43,14 @@
   "workspaces": [
     "packages/*"
   ],
+  "homepage": "https://codeatlas.internetkid.me/",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": "github:internet-kid/CodeAtlas",
   "peerDependencies": {
-    "@internet-kid/codeatlas-mcp": "^0.2.0",
-    "@internet-kid/codeatlas-embeddings": "^0.2.0"
+    "@internet-kid/codeatlas-mcp": "^0.5.0",
+    "@internet-kid/codeatlas-embeddings": "^0.5.0"
   },
   "peerDependenciesMeta": {
     "@internet-kid/codeatlas-mcp": {

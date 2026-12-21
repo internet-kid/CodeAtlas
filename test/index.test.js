@@ -102,13 +102,18 @@ test("MCP stdio lists tools and returns source", async (t) => {
   try {
     assert.deepEqual(
       (await client.listTools()).tools.map((t) => t.name).sort(),
-      ["context", "dependencies", "impact", "map", "search"],
+      ["brief", "context", "dependencies", "impact", "map", "search"],
     );
     const result = await client.callTool({
       name: "context",
       arguments: { query: "useAuth" },
     });
     assert.match(result.content[0].text, /Hello/);
+    const brief = await client.callTool({
+      name: "brief",
+      arguments: { query: "useAuth" },
+    });
+    assert.match(brief.content[0].text, /Hello/);
     const deps = await client.callTool({
       name: "dependencies",
       arguments: { file: "app.tsx", depth: 2 },
@@ -400,4 +405,203 @@ test("Codex stdio uses cwd, lazy indexing and a separate cache per workspace", a
     }
   }
   assert.equal(fs.readdirSync(cache).length, 2);
+});
+
+test("brief defaults to a single command and handles ambiguity without interactivity", async (t) => {
+  const { root, write } = project(t);
+  write("left.ts", "export function saveDraft(){return 'left'}");
+  write("right.ts", "export function saveDraft(){return 'right'}");
+  const run = (...args) =>
+    execFileSync(process.execPath, ["dist/cli.js", "--root", root, ...args], {
+      encoding: "utf8",
+    });
+  const result = run("saveDraft");
+  assert.match(result, /ambiguous/);
+  assert.match(result, /--pick 2 right.ts/);
+  assert.match(result, /return 'left'/);
+  assert.doesNotMatch(result, /return 'right'/);
+  assert.match(run("saveDraft", "--pick", "2"), /return 'right'/);
+  assert.equal(run("save draft"), run("brief", "save", "draft"));
+  assert.match(run("notAKnownFeature"), /No match/);
+  assert.match(run("src/auth.ts"), /unrelated/);
+  const atlas = CodeAtlas.open({ root });
+  const enc = getEncoding("cl100k_base");
+  for (const maxTokens of [1, 8, 22, 47, 70, 100, 1500]) {
+    const text = await atlas.brief({ query: "save draft", maxTokens });
+    assert.ok(enc.encode(text).length <= maxTokens);
+  }
+  await assert.rejects(atlas.brief({ query: "saveDraft", pick: 9 }), /range/);
+  await assert.rejects(
+    atlas.brief({ query: "saveDraft", maxTokens: 0 }),
+    /budget/,
+  );
+});
+
+test("task context includes enclosing hook state and prioritizes relevant dependencies", async (t) => {
+  const { root, write } = project(t);
+  write(
+    "chart.ts",
+    "export function drawChart(){\n" +
+      "console.log('unrelated');\n".repeat(12) +
+      "}",
+  );
+  write(
+    "filter.ts",
+    `import {drawChart} from "./chart"
+ export function useFilters(){
+ const state = new Map()
+ const clearFilters = () => state.clear()
+ drawChart()
+ return {clearFilters}
+ }`,
+  );
+  write("filter.test.ts", "import {useFilters} from './filter'; useFilters()");
+  const atlas = CodeAtlas.open({ root });
+  const query = "clear filters";
+  const body = atlas.getContext({ query });
+  assert.match(body, /new Map/);
+  assert.doesNotMatch(body, /unrelated/);
+  assert.match(await atlas.brief({ query }), /Test imports filter.test.ts/);
+  assert.match(
+    atlas.getContext({ query: "useFilters", mode: "symbol" }),
+    /unrelated/,
+  );
+});
+
+test("task packing uses the cheaper full file for separated declarations", (t) => {
+  const { root, write } = project(t);
+  write(
+    "shipping.ts",
+    "const rate=1;\n// tax\nexport function calculateShipping(){ return rate * 2 }",
+  );
+  const atlas = CodeAtlas.open({ root });
+  const query = "calculate shipping";
+  const body = atlas.getContext({ query });
+  assert.equal(body.match(/shipping.ts:/g).length, 1);
+  assert.match(body, /const rate/);
+  assert.match(body, /calculateShipping/);
+  assert.match(body, /\/\/ tax/);
+  assert.doesNotMatch(atlas.getContext({ query, adaptive: false }), /\/\/ tax/);
+});
+
+test("rank fusion combines independent file evidence and honors strong lexical matches", async () => {
+  const { taskSearch } = await import("../dist/task.js");
+  const docs = ["a", "b", "c"].map((file) => ({
+    file,
+    dependencies: [],
+    symbols: [
+      {
+        name: "loadInvoices",
+        kind: "function",
+        line: 1,
+        end: 3,
+        keywords: ["load", "invoice"],
+        counts: [1, 1],
+        comments: [],
+      },
+    ],
+  }));
+  const query = "load invoices";
+  const base = taskSearch(docs, query);
+  assert.equal(base[0].file, "a");
+  const vector = structuredClone(base[1]);
+  assert.equal(taskSearch(docs, query, [vector])[0].file, "b");
+  docs[0].dependencies = ["c"];
+  docs[1].dependencies = ["c"];
+  assert.ok(
+    taskSearch(docs, query).find((x) => x.file === "c").score > base[2].score,
+  );
+  assert.deepEqual(taskSearch(docs, "nonexistent query"), []);
+});
+
+test("TypeScript references resolve aliases, namespace access, barrels and shadowing", async (t) => {
+  const { root, write } = project(t);
+  write(
+    "alias.ts",
+    "import {useAuth as login} from '@/barrel'\nlogin()\nfunction local(login:()=>void){login()}",
+  );
+  write("namespace.ts", "import * as auth from '@/auth'\nauth.useAuth()");
+  const a = CodeAtlas.open({ root });
+  const refs = () => a.references("src/auth.ts", "useAuth");
+  const uses = refs()
+    .filter((x) => x.kind === "use")
+    .map((x) => x.file + ":" + x.line)
+    .sort();
+  assert.deepEqual(uses, ["alias.ts:2", "app.tsx:2", "namespace.ts:2"]);
+  assert.ok(refs().some((r) => r.kind === "export"));
+  assert.throws(() => a.references("src/auth.ts", "missing"), /declaration/);
+  write("namespace.ts", "export const x=1");
+  a.update();
+  assert.ok(!refs().some((x) => x.file === "namespace.ts"));
+});
+
+test("brief routes requests, enforces budgets, and deduplicates unchanged ranges per session", async (t) => {
+  const { root, write } = project(t);
+  const a = CodeAtlas.open({ root });
+  const args = {
+    query: "refactor useAuth across consumers",
+    compact: true,
+    session: "test",
+  };
+  const result = await a.brief(args);
+  assert.match(result, /Hello/);
+  assert.match(result, /app.tsx:1-2/);
+  assert.equal(await a.brief(args), "No new lines.");
+  assert.equal(await a.brief({ ...args, session: "another" }), result);
+  assert.match(await a.brief({ query: "исправить useAuth" }), /app.tsx:1-2/);
+  assert.doesNotMatch(
+    await a.brief({ query: "useAuth", compact: true }),
+    /app.tsx/,
+  );
+  write(
+    "app.tsx",
+    "import {useAuth} from '@/barrel'\nexport const Screen=()=>useAuth()",
+  );
+  a.update();
+  const delta = await a.brief(args);
+  assert.match(delta, /Screen/);
+  assert.doesNotMatch(delta, /Hello/);
+  const enc = getEncoding("cl100k_base");
+  for (const maxTokens of [1, 10, 26, 70, 200])
+    assert.ok(
+      enc.encode(await a.brief({ ...args, session: undefined, maxTokens }))
+        .length <= maxTokens,
+    );
+});
+
+test("changes includes staged, unstaged, untracked and deleted source files", (t) => {
+  const { root, write } = project(t);
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: root, stdio: "pipe" });
+  git("init", "-q");
+  git("add", ".");
+  git(
+    "-c",
+    "user.name=Test",
+    "-c",
+    "user.email=test@example.com",
+    "-c",
+    "commit.gpgsign=false",
+    "commit",
+    "-qm",
+    "fixture",
+  );
+  const a = CodeAtlas.open({ root });
+  assert.deepEqual(a.changes(), []);
+  write(
+    "src/auth.ts",
+    "import './barrel'\nexport function useAuth(){return 'changed'}\nexport const unrelated = 42",
+  );
+  git("add", "src/auth.ts");
+  write("app.tsx", "export const Dashboard=()=>42");
+  write("fresh.ts", "export const fresh=1");
+  fs.unlinkSync(path.join(root, "load.js"));
+  a.update();
+  const files = a.changes();
+  assert.equal(files.length, 4);
+  const auth = files.find((x) => x.file === "src/auth.ts");
+  assert.deepEqual(auth.symbols, ["useAuth"]);
+  assert.ok(auth.importers.includes("src/barrel.ts"));
+  assert.ok(files.find((x) => x.file === "load.js").deleted);
+  assert.deepEqual(files.find((x) => x.file === "fresh.ts").symbols, ["fresh"]);
 });

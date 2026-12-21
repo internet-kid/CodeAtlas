@@ -5,10 +5,10 @@ import type { CodeAtlas } from "@internet-kid/codeatlas";
 
 export async function serve(open: () => CodeAtlas) {
   const server = new McpServer(
-    { name: "codeatlas", version: "0.2.0" },
+    { name: "codeatlas", version: "0.5.0" },
     {
       instructions:
-        "Local JS/TS index for the current workspace. Use context first for focused code, search for alternatives, impact for callers and dependencies for imports. Verify surrounding code before editing partial snippets.",
+        "Local JS/TS index for the current workspace. Use brief for tasks, context for focused code, search for alternatives, impact for callers and dependencies for imports. Verify surrounding code before editing partial snippets.",
     },
   );
   const reply = (value: unknown) => ({
@@ -29,6 +29,24 @@ export async function serve(open: () => CodeAtlas) {
     .optional();
   const depth = z.number().int().nonnegative().optional();
   const query = z.string().min(1);
+  server.registerTool(
+    "brief",
+    {
+      annotations,
+      description:
+        "One task description returns ranked source, confidence and possible alternatives within a token budget.",
+      inputSchema: {
+        query,
+        mode,
+        depth,
+        pick: z.number().int().positive().optional(),
+        intent: z.enum(["lookup", "fix", "refactor"]).optional(),
+        compact: z.boolean().optional(),
+        maxTokens: z.number().int().positive().max(32000).optional(),
+      },
+    },
+    async (args) => reply(await open().brief(args)),
+  );
   server.registerTool(
     "search",
     {

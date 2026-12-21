@@ -5,7 +5,7 @@ export async function loadAddon(name: "embeddings" | "mcp") {
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ERR_MODULE_NOT_FOUND") {
       throw new Error(
-        `Optional package missing. Install ${specifier} 0.2.x alongside CodeAtlas. See https://github.com/internet-kid/CodeAtlas#packages-in-020`,
+        `Optional package missing. Build ${specifier} from the CodeAtlas v0.5.0 source and install it alongside the CLI. See https://github.com/internet-kid/CodeAtlas#packages-in-050`,
       );
     }
     throw error;

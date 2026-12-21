@@ -55,7 +55,16 @@ try {
   ])
     assert.equal(has(dep), false, dep);
   console.log(run("du", ["-sh", "node_modules"]).trim(), "CLI only");
-  assert.equal(cli("--version").trim(), "0.2.0");
+  assert.equal(cli("--version").trim(), "0.5.0");
+  cli("setup", "--agents", "all");
+  assert.match(
+    fs.readFileSync(path.join(dir, "AGENTS.md"), "utf8"),
+    /node_modules\/@internet-kid\/codeatlas\/dist\/cli.js edit/,
+  );
+  assert.match(cli("setup", "--agents", "all"), /Unchanged/);
+  cli("setup", "--remove");
+  assert.ok(!fs.existsSync(path.join(dir, "AGENTS.md")));
+  assert.match(cli("sampleCode"), /sampleCode = true/);
   assert.match(cli("context", "sampleCode"), /sampleCode = true/);
   assert.throws(() => cli("mcp"), /Optional package missing.*codeatlas-mcp/);
   assert.throws(

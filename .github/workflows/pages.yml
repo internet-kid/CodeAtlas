@@ -6,6 +6,10 @@ on:
     tags: ['v*.*.*']
     paths:
       - 'website/**'
+      - 'test/cross-usage.json'
+      - 'test/cross-latency.json'
+      - 'test/sandbox-usage.json'
+      - 'test/sandbox-latency.json'
       - '.github/workflows/pages.yml'
       - 'package.json'
   release:

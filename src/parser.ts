@@ -1,5 +1,7 @@
+import { collectSites } from "./behavior.js";
 import { terms } from "./task.js";
-import ts from "typescript";
+import type ts from "typescript";
+import { compiler } from "./compiler.js";
 import fs from "node:fs";
 import path from "node:path";
 import ignore from "ignore";
@@ -43,6 +45,7 @@ export function files(root: string) {
 }
 
 export function parse(file: string, source: string) {
+  const ts = compiler();
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const symbols: {
     name: string;
@@ -52,12 +55,17 @@ export function parse(file: string, source: string) {
     exported: boolean;
     references: string[];
     keywords: string[];
+    counts: number[];
     comments: string[];
   }[] = [];
   const forwards: { name: string; original: string; spec?: string }[] = [];
   function keywords(node: ts.Node) {
+    const tf = new Map<string, number>();
+    for (const word of terms(node.getText(ast), false))
+      tf.set(word, (tf.get(word) ?? 0) + 1);
     return {
-      keywords: terms(node.getText(ast)),
+      keywords: [...tf.keys()],
+      counts: [...tf.values()],
       comments: terms(source.slice(node.getFullStart(), node.getStart(ast))),
     };
   }
@@ -217,6 +225,7 @@ export function parse(file: string, source: string) {
   }
   return {
     symbols,
+    sites: collectSites(ts, ast),
     bindings,
     forwards,
     defaultName,
@@ -225,10 +234,23 @@ export function parse(file: string, source: string) {
   };
 }
 
-export function resolver(root: string, names: string[]) {
+export function resolver(root: string, names: string[], probes: Set<string>) {
+  const ts = compiler();
+  // Track successful and failed resolution probes, including inherited configs.
+  const track = (name: string) => {
+    probes.add(name);
+    return name;
+  };
+  const sys = {
+    ...ts.sys,
+    readFile: (f: string) => ts.sys.readFile(track(f)),
+    fileExists: (f: string) => ts.sys.fileExists(track(f)),
+    directoryExists: (f: string) => ts.sys.directoryExists(track(f)),
+    realpath: (f: string) => ts.sys.realpath!(track(f)),
+  };
   const config = ["tsconfig.json", "jsconfig.json"]
     .map((f) => path.join(root, f))
-    .find((f) => fs.existsSync(f));
+    .find((f) => sys.fileExists(f));
   const defaults: ts.CompilerOptions = {
     allowJs: true,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -244,7 +266,7 @@ export function resolver(root: string, names: string[]) {
   let fallback = project(defaults);
   if (config) {
     const readConfig = (filename: string, includeFiles = false) => {
-      const read = ts.readConfigFile(filename, ts.sys.readFile);
+      const read = ts.readConfigFile(filename, sys.readFile);
       if (read.error)
         throw Error(
           ts.flattenDiagnosticMessageText(read.error.messageText, " "),
@@ -252,7 +274,7 @@ export function resolver(root: string, names: string[]) {
       return ts.parseJsonConfigFileContent(
         read.config,
         {
-          ...ts.sys,
+          ...sys,
           readDirectory: includeFiles ? ts.sys.readDirectory : () => [],
         },
         path.dirname(filename),
@@ -266,7 +288,7 @@ export function resolver(root: string, names: string[]) {
       const filename = ts.resolveProjectReferencePath(ref);
       if (
         path.relative(root, filename).startsWith("..") ||
-        !fs.existsSync(filename)
+        !sys.fileExists(filename)
       )
         continue;
       const child = readConfig(filename, true);
@@ -283,7 +305,7 @@ export function resolver(root: string, names: string[]) {
         spec,
         path.join(root, file),
         options,
-        ts.sys,
+        sys,
         cache,
       ).resolvedModule;
       if (!resolved) continue;

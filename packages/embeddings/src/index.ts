@@ -2,7 +2,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import type { CodeAtlas } from "@internet-kid/codeatlas";
+
 type Doc = {
   file: string;
   symbols: {
@@ -48,9 +48,7 @@ function getModel(dir: string) {
 }
 export async function rank(
   entries: Doc[],
-  rows: ReturnType<CodeAtlas["search"]>,
   query: string,
-  mode: VectorMode,
   cacheDir: string,
   stats: {
     queryTokens: number;
@@ -81,14 +79,6 @@ export async function rank(
     );
   }
   const [q] = await embed(["query: " + query.slice(0, 512)]);
-  const lexical = new Map<string, number>();
-  const id = (file: string, line: number, name: string) =>
-    JSON.stringify([file, line, name]);
-  if (mode === "hybrid") {
-    for (const row of rows)
-      for (const h of row.hits)
-        lexical.set(id(row.file, h.line, h.name), h.score / rows[0].score);
-  }
   const docs = entries.flatMap((e) =>
     e.symbols.map((s) => {
       const title = s.name.replace(/([a-z])([A-Z])/g, "$1 $2");
@@ -143,7 +133,7 @@ export async function rank(
   for (const { file, s, key } of docs) {
     const v = vectors.get(key)!;
     const cosine = q.reduce((sum, n, i) => sum + n * v[i], 0);
-    const score = cosine + 0.25 * (lexical.get(id(file, s.line, s.name)) ?? 0);
+    const score = cosine;
     const hits = grouped.get(file) ?? [];
     hits.push({ name: s.name, line: s.line, end: s.end, score });
     grouped.set(file, hits);

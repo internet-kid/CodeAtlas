@@ -26,6 +26,7 @@ import {
   Terminal,
   Waypoints,
 } from "lucide-react";
+import { Metrics } from "./Metrics";
 import { Terrain } from "./Terrain";
 import "./style.css";
 
@@ -206,26 +207,34 @@ const install = [
   {
     label: "CLI",
     description:
-      "Clone the repository and build the CLI with Node.js 24 or later. This setup skips both optional workspaces.",
-    cmd: `git clone ${repo}.git
-cd CodeAtlas
-npm ci --workspaces=false
-npm run build:cli
-node dist/cli.js init`,
+      "Install the CLI in your project with Node.js 24 or later. The first query builds a local index.",
+    cmd: `npm install -D @internet-kid/codeatlas
+npx codeatlas "validate email before submitting a form"`,
+  },
+  {
+    label: "Agents",
+    description:
+      "After installing the CLI, connect Codex, Claude Code and Cursor. Agents start a local daemon on demand. It exits after five idle minutes. If the sandbox blocks socket creation, the daemon can exchange requests through private files in .codeatlas.",
+    cmd: `npx codeatlas setup --agents all
+npx codeatlas edit "fix article pagination" --auto-daemon`,
   },
   {
     label: "MCP",
     description:
-      "From the cloned repository, build with the optional workspaces and connect the stdio server to Codex.",
-    cmd: `npm ci
+      "Build the optional MCP server from source and connect it to Codex.",
+    cmd: `git clone --branch v0.5.0 ${repo}.git
+cd CodeAtlas
+npm ci
 npm run build
 codex mcp add codeatlas -- "$(command -v node)" "$PWD/dist/cli.js" mcp`,
   },
   {
     label: "Embeddings",
     description:
-      "From the cloned repository, install the workspaces and download the local E5 model once. Queries run offline.",
-    cmd: `npm ci
+      "Build the optional embeddings package from source and download the local E5 model once. Queries run offline.",
+    cmd: `git clone --branch v0.5.0 ${repo}.git
+cd CodeAtlas
+npm ci
 npm run build
 npm run models
 node dist/cli.js search "validate email" --mode hybrid`,
@@ -329,6 +338,7 @@ function App() {
           <Brand />
           <nav>
             <a href="#commands">Commands</a>
+            <a href="#benchmarks">Benchmarks</a>
             <a href="#quickstart">Quickstart</a>
             <a href="#changelog">Changelog</a>
           </nav>
@@ -371,6 +381,7 @@ function App() {
           <Terrain dark={dark} />
         </section>
         <Examples />
+        <Metrics />
         <QuickStart />
         <Changelog />
       </main>

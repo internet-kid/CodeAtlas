@@ -33,6 +33,9 @@ try {
     "Copy Context command",
     "Setup instructions",
     "Release notes",
+    "Benchmark project",
+    "Benchmark run",
+    "Both projects metric",
   ])
     assert(
       controls.some(([name]) => name === label),
@@ -47,6 +50,10 @@ try {
         path: process.env.SHOTS + width + ".png",
         fullPage: true,
       });
+    if (process.env.SHOTS)
+      await page
+        .locator("#benchmarks")
+        .screenshot({ path: process.env.SHOTS + "metrics" + width + ".png" });
     assert(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -60,6 +67,53 @@ try {
     );
     assert(result.ok, JSON.stringify(result));
   };
+  const link = page.getByRole("link", { name: "Download results" });
+  const url = await link.getAttribute("href");
+  const results = await (
+    await page.request.get(new URL(url, page.url()).href)
+  ).json();
+  assert.equal(results.length, 12);
+  for (const tool of ["codeatlas", "codegraph", "gitnexus"]) {
+    const value = results
+      .filter((r) => r.tool === tool)
+      .reduce((s, r) => s + r.usage.input_tokens + r.usage.output_tokens, 0);
+    await page
+      .locator("#benchmarks")
+      .getByText(value.toLocaleString("en-US"), { exact: true })
+      .waitFor();
+  }
+  const atlas = results.filter((r) => r.tool === "codeatlas");
+  assert.equal(atlas.length, 4);
+  assert.ok(
+    atlas.every(
+      (r) =>
+        r.lookups[0].channel === "files" && r.lookups[0].transport === "daemon",
+    ),
+  );
+  await act("Benchmark run", "setValue", "Previous run");
+  await page.getByText("294,659", { exact: true }).waitFor();
+  assert.notEqual(await link.getAttribute("href"), url);
+  await act("Benchmark run", "setValue", "Sandbox fix");
+  assert.equal(await link.getAttribute("href"), url);
+  await act("Benchmark project", "setValue", "Conduit");
+  await act("Conduit metric", "setValue", "Edit time");
+  const visibleRows = page.locator("#benchmarks .series:visible");
+  assert.equal(await visibleRows.count(), 3);
+  assert.match(await visibleRows.first().innerText(), /\d+\.\d+ s/);
+  await page
+    .getByRole("tab", { name: "Edit time", exact: true })
+    .press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await page
+    .getByRole("tabpanel", { name: "Index time" })
+    .getByText(/Fresh index builds/)
+    .waitFor();
+  await act("Benchmark project", "setValue", "Redux Essentials");
+  await page.getByText(/Validate new and edited posts/).waitFor();
+  await act("Redux Essentials metric", "setValue", "Tokens");
+  await page.getByText("npm install -D @internet-kid/codeatlas", { exact: false }).waitFor();
+  await act("Setup instructions", "setValue", "Agents");
+  await page.getByText(/setup --agents all/).waitFor();
   await act("CLI examples", "setValue", "Impact");
   await page.getByText("codeatlas impact", { exact: false }).waitFor();
   await page.getByRole("button", { name: "Copy Impact command" }).click();
