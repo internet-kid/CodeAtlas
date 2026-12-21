@@ -9,6 +9,8 @@
   --hot: #b7370c;
   --orange: #f35520;
   --surface: #eeede8;
+  --scroll-thumb: #85857f;
+  --scroll-hover: var(--hot);
   --mono: "IBM Plex Mono", monospace;
   font:
     16px "Manrope Variable",
@@ -19,12 +21,54 @@
   scroll-padding-top: 32px;
 }
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --bg: #181a1b;
   --ink: #faf9f6;
   --muted: #bebfba;
   --rule: #444644;
   --surface: #242729;
   --hot: #ff9567;
+}
+:root[data-theme="dark"],
+.terminal,
+.prose pre {
+  --scroll-thumb: #787c7e;
+  --scroll-hover: #ff9567;
+}
+.terminal,
+.prose pre {
+  color-scheme: dark;
+}
+@media (forced-colors: none) {
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background: var(--scroll-thumb) padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--scroll-hover);
+    }
+    ::-webkit-scrollbar-thumb:active {
+      background-color: var(--orange);
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    :root,
+    pre,
+    .guide table {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+  }
 }
 * {
   box-sizing: border-box;
