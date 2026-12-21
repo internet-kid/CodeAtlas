@@ -29,7 +29,7 @@ function project(x: number, y: number, z = height(x, y)): Point {
 const labels: [number, number, string, number][] = [
   [-0.53, 0.39, "cli.ts", 48],
   [-0.13, -0.24, "index.ts", 50],
-  [0.54, 0.28, "task.ts", 47],
+  [0.54, 0.28, "task.ts", -52],
   [0.54, -0.58, "parser.ts", 46],
 ];
 function draw(ctx: CanvasRenderingContext2D, dark: boolean) {
@@ -151,7 +151,7 @@ export function Terrain({
           const [x, y] = project(u, v);
           return (
             <g className={"pin pin" + i} key={label}>
-              <path d={`M${x},${y}v-${rise}`} stroke="var(--orange)" />
+              <path d={`M${x},${y}v${-rise}`} stroke="var(--orange)" />
               <circle cx={x} cy={y} r={13} fill="var(--orange)" opacity=".16" />
               <circle
                 cx={x}
@@ -171,7 +171,11 @@ export function Terrain({
           <span
             key={files[i]}
             className={"pin pin" + i}
-            style={{ left: x / 7 + "%", top: (y - rise) / 5.1 + "%" }}
+            style={{
+              left: x / 7 + "%",
+              top: (y - rise) / 5.1 + "%",
+              transform: rise < 0 ? "translateX(-50%)" : undefined,
+            }}
           >
             <b>{i + 1}</b>
             {files[i]}

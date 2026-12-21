@@ -74,7 +74,7 @@ export function Studies({ full = false }: { full?: boolean }) {
     <>
       <section id="benchmarks" className="split study">
         <div>
-          <div className="kicker">BENCHMARKS / CODEX CLI</div>
+          <div className="kicker">Benchmarks / Codex CLI</div>
           <h2>Inside the sessions</h2>
           <p>
             Four consecutive changes per project and tool. Each agent worked on
@@ -217,7 +217,7 @@ export function Studies({ full = false }: { full?: boolean }) {
           </p>
         </div>
         <div className="protocol">
-          <strong>ONE RUN PER TOOL AND PROJECT</strong>
+          <strong>One run per tool and project</strong>
           <span>
             Results vary by task, model and cache.{" "}
             {full ? (

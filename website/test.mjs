@@ -55,6 +55,41 @@ try {
   assert.notEqual(first, await task.innerText());
   await page.getByRole("button", { name: "Previous task" }).click();
   assert.equal(first, await task.innerText());
+
+  const shell = page.locator(".shell");
+  const prompt = shell.getByRole("textbox", { name: "Sample command" });
+  const execute = async (cmd) => {
+    await prompt.fill(cmd);
+    await prompt.press("Enter");
+  };
+  await page.getByRole("button", { name: "Try terminal" }).click();
+  await prompt.waitFor();
+  await execute("help");
+  await shell.getByText(/Sample commands/).waitFor();
+  await execute("2");
+  await shell.getByText(/Increase cart quantity limit/).waitFor();
+  await execute("dependencies");
+  await shell.getByText(/quantity.ts/).waitFor();
+  await execute("source");
+  await shell
+    .getByText(/Cart.tsx/)
+    .first()
+    .waitFor();
+  await execute("map");
+  await page
+    .locator(".terrain")
+    .getByText(/useCart.ts/)
+    .waitFor();
+  await act("Task preview", "setValue", "terminal");
+  await execute("unknown");
+  await shell.getByText(/Unknown sample command/).waitFor();
+  await execute("1");
+  await page
+    .getByRole("tab", { name: "Terminal", exact: true })
+    .press("ArrowLeft");
+  await page.keyboard.press("Enter");
+  await page.locator(".terrain").waitFor();
+  assert.equal(first, await task.innerText());
   await act("Setup instructions", "setValue", "Agents");
   await page.getByText(/setup --agents all/).waitFor();
   await act("Dark theme", "setPressed", true);

@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
+import { Input } from "@ui-sdk/react/input";
 import { Button } from "@ui-sdk/react/button";
 import { Tabs, TabsList, TabsTab, TabsPanel } from "@ui-sdk/react/tabs";
 import {
@@ -36,7 +37,7 @@ import {
   FileCode2,
   ShieldCheck,
   BookOpen,
-  Play,
+  CornerDownLeft,
   ChevronRight,
 } from "lucide-react";
 import { Terrain } from "./Terrain";
@@ -394,8 +395,150 @@ function Install() {
     </Tabs>
   );
 }
+function editCommand(sample: (typeof samples)[number]) {
+  return `npx codeatlas edit "${sample.query}" --tokens 600`;
+}
+
+// Only the bundled examples are available. No shell or network access.
+function SampleTerminal({
+  id,
+  pick,
+  showMap,
+  inputRef,
+}: {
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  id: number;
+  pick: (index: number) => void;
+  showMap: () => void;
+}) {
+  const sample = samples[id];
+  const [input, setInput] = useState("");
+  const [last, setLast] = useState("");
+  const [mode, setMode] = useState<
+    "edit" | "dependencies" | "source" | "help" | "unknown"
+  >("edit");
+  const help = [
+    "Sample commands",
+    "edit          Show the selected context",
+    "dependencies  List imported files",
+    "source        Read the sample code",
+    "map           Open the dependency map",
+    ...samples.map((s, i) => `${i + 1}             ${s.query}`),
+  ].join("\n");
+  function run() {
+    const raw = input.trim();
+    if (!raw) return;
+    const cmd = raw.toLowerCase().replace(/^(?:npx\s+)?codeatlas\s+/, "");
+    setInput("");
+    setLast(raw);
+    const index = samples.findIndex((s, i) =>
+      [
+        String(i + 1),
+        s.query.toLowerCase(),
+        s.label.toLowerCase(),
+        editCommand(s).replace("npx codeatlas ", "").toLowerCase(),
+        `edit "${s.query.toLowerCase()}"`,
+      ].includes(cmd),
+    );
+    if (index >= 0) {
+      pick(index);
+      requestAnimationFrame(() => inputRef.current?.focus());
+      setMode("edit");
+      return;
+    }
+    if (cmd === "map") {
+      showMap();
+      return;
+    }
+    if (cmd === "dependencies " + sample.files[0].toLowerCase())
+      setMode("dependencies");
+    else if (
+      cmd === "edit" ||
+      cmd === "dependencies" ||
+      cmd === "source" ||
+      cmd === "help"
+    )
+      setMode(cmd);
+    else setMode("unknown");
+  }
+  const [command, output] = {
+    edit: [editCommand(sample), sample.context],
+    dependencies: [
+      "npx codeatlas dependencies " + sample.files[0],
+      JSON.stringify(sample.dependencies, null, 2),
+    ],
+    source: ["source", sample.source],
+    help: ["help", help],
+    unknown: [
+      last,
+      "Unknown sample command. Try help, map or a task number.\n\n" + help,
+    ],
+  }[mode];
+  return (
+    <div className="shell">
+      <div className="cmd">
+        <code>
+          <b>$</b> {command}
+        </code>
+        {(mode === "edit" || mode === "dependencies") && (
+          <CopyCommand value={command} label="terminal command" />
+        )}
+      </div>
+      <pre
+        key={command}
+        tabIndex={0}
+        aria-label="Sample output"
+        aria-live="polite"
+      >
+        <Syntax code={output} />
+      </pre>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          run();
+        }}
+      >
+        <span aria-hidden="true">$</span>
+        <Input
+          ref={inputRef}
+          aria-label="Sample command"
+          placeholder="Try help, source or 1–3"
+          maxLength={120}
+          value={input}
+          onValueChange={setInput}
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowUp") {
+              e.preventDefault();
+              setInput(last || command);
+            }
+          }}
+        />
+        <Button
+          type="submit"
+          disabled={!input.trim()}
+          aria-label="Run sample command"
+        >
+          <CornerDownLeft />
+        </Button>
+      </form>
+    </div>
+  );
+}
+
 function Home({ dark }: { dark: boolean }) {
   const [id, pick] = useState(0);
+  const [view, setView] = useState("map");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mapRef = useRef<HTMLButtonElement>(null);
+  function openView(next: "map" | "terminal") {
+    setView(next);
+    requestAnimationFrame(() =>
+      (next === "map" ? mapRef : inputRef).current?.focus(),
+    );
+  }
   const sample = samples[id];
   const views = [
     ["Context", sample.context],
@@ -408,30 +551,70 @@ function Home({ dark }: { dark: boolean }) {
         <div className="intro">
           <a href="/changelog/" className="release">
             <i />
-            {releases[0].tag} {releases[0].sha ? "released" : "preview"}{" "}
+            {releases[0].tag}{" "}
+            <span>{releases[0].sha ? "Release notes" : "Preview"}</span>
             <ChevronRight />
           </a>
           <h1>
-            Give your AI agent
+            Find the code
             <br />
-            the right <em>context.</em>
+            behind a <em>task</em>
           </h1>
           <p>
-            Find the code behind a task. Trace imports and give your agent
-            focused snippets from your JavaScript or TypeScript project.
+            Describe a change in your JavaScript or TypeScript project.
+            CodeAtlas finds the relevant lines for your agent within a token
+            budget.
           </p>
           <Install />
           <div className="actions">
             <a href="/docs/quickstart/" className="primary">
               Get started <ArrowRight />
             </a>
-            <a href="#commands" className="inline">
-              <Play /> Try the demo
-            </a>
+            <Button className="inline" onClick={() => openView("terminal")}>
+              <Terminal />
+              Try terminal
+            </Button>
           </div>
         </div>
         <div className="figure">
-          <Terrain dark={dark} files={sample.files} active={id} />
+          <Tabs
+            className="preview"
+            value={view}
+            onValueChange={(v) => v && setView(v)}
+          >
+            <div className="preview-bar">
+              <TabsList aria-label="Task preview">
+                <TabsTab value="map" ref={mapRef}>
+                  <MapIcon />
+                  Dependency map
+                </TabsTab>
+                <TabsTab value="terminal">
+                  <Terminal />
+                  Terminal
+                </TabsTab>
+              </TabsList>
+              <span>
+                {view === "map"
+                  ? sample.files.length + " files"
+                  : sample.tokens + " / 600 tokens"}
+              </span>
+            </div>
+            <TabsPanel className="map-panel" value="map">
+              <Terrain dark={dark} files={sample.files} active={id} />
+              <span className="sr-only">
+                Import chain: {sample.files.join(" → ")}
+              </span>
+            </TabsPanel>
+            <TabsPanel value="terminal">
+              <SampleTerminal
+                key={id}
+                id={id}
+                pick={pick}
+                inputRef={inputRef}
+                showMap={() => openView("map")}
+              />
+            </TabsPanel>
+          </Tabs>
           <div className="map-control">
             <Button
               aria-label="Previous task"
@@ -440,7 +623,10 @@ function Home({ dark }: { dark: boolean }) {
               <ArrowLeft />
             </Button>
             <span aria-live="polite">
-              <b>0{id + 1}</b> {sample.query}
+              <b>
+                {id + 1}/{samples.length}
+              </b>{" "}
+              {sample.query}
             </span>
             <Button
               aria-label="Next task"
@@ -452,7 +638,7 @@ function Home({ dark }: { dark: boolean }) {
         </div>
       </section>
       <div className="agent-row">
-        <span className="kicker">WORKS WITH</span>
+        <span className="kicker">Works with</span>
         {agents.map(([slug, name]) => (
           <a href={"/integrations/" + slug + "/"} key={slug}>
             <img alt="" src={"/icons/" + slug.split("-")[0] + ".svg"} />
@@ -467,15 +653,14 @@ function Home({ dark }: { dark: boolean }) {
       <section className="lab" id="commands">
         <div className="lab-heading">
           <div>
-            <div className="kicker">INTERACTIVE DEMO</div>
-            <h2>One task, three views</h2>
+            <div className="kicker">Interactive demo</div>
+            <h2>From task to code</h2>
           </div>
           <p>
-            Explore recorded CLI output from a{" "}
+            Recorded CLI output from a{" "}
             <a href={repo + "/tree/master/website/example"}>
-              sample React project
+              sample React project ↗
             </a>
-            . The map follows imports. The context shows what fits the task.
           </p>
         </div>
         <Tabs
@@ -495,23 +680,20 @@ function Home({ dark }: { dark: boolean }) {
               ))}
             </TabsList>
             <span className="terminal-label">
-              <Terminal /> CODEATLAS CLI
+              <Terminal /> CodeAtlas CLI
             </span>
           </div>
           {samples.map((s) => (
             <TabsPanel value={s.label} key={s.label}>
               <div className="cmd">
                 <code>
-                  <b>$</b> npx codeatlas edit "{s.query}" --tokens 600
+                  <b>$</b> {editCommand(s)}
                 </code>
-                <CopyCommand
-                  label="demo query"
-                  value={'npx codeatlas edit "' + s.query + '" --tokens 600'}
-                />
+                <CopyCommand label="demo query" value={editCommand(s)} />
               </div>
               <div className="console">
                 <div className="files">
-                  <div className="kicker">IMPORT CHAIN</div>
+                  <div className="kicker">Import chain</div>
                   {s.files.map((file, i) => (
                     <div key={file}>
                       <small>{i + 1}</small>
@@ -581,7 +763,7 @@ function Home({ dark }: { dark: boolean }) {
         </div>
       </section>
       <section className="findings">
-        <div className="kicker">0.5.0 / MEMOS + OUTLINE</div>
+        <div className="kicker">CodeAtlas 0.5.0 / Memos + Outline</div>
         <div className="figures">
           <div>
             <b>11.3%</b>fewer tokens
@@ -603,7 +785,7 @@ function Home({ dark }: { dark: boolean }) {
       <QuickStart />
       <section className="split library">
         <div>
-          <div className="kicker">DOCUMENTATION</div>
+          <div className="kicker">Documentation</div>
           <h2>Local by default</h2>
           <p>
             The local CLI indexes and searches without an API key. A connected

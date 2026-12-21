@@ -116,7 +116,7 @@ button {
 svg {
   width: 18px;
   height: 18px;
-  stroke-width: 1.75;
+  stroke-width: 1.5;
   flex-shrink: 0;
 }
 .wrap {
@@ -166,11 +166,11 @@ header .wrap {
 nav,
 .tools,
 footer {
-  font-weight: 630;
+  font-weight: 500;
   font-size: 14px;
 }
 nav {
-  gap: 37px;
+  gap: 32px;
 }
 .tools {
   gap: 22px;
@@ -186,23 +186,13 @@ nav {
 .inline {
   gap: 6px;
   width: fit-content;
-  font-weight: 650;
+  font-weight: 600;
   font-size: 14px;
 }
 .inline svg,
 .release svg {
   width: 16px;
   height: 16px;
-}
-.hero {
-  display: grid;
-  grid-template-columns: 45% 55%;
-  align-items: center;
-  padding: 50px 0 52px;
-}
-.intro {
-  position: relative;
-  z-index: 1;
 }
 .release {
   gap: 9px;
@@ -215,8 +205,6 @@ nav {
   height: 7px;
   background: var(--orange);
   border-radius: 100%;
-  margin-left: 4px;
-  box-shadow: 0 0 0 4px #ed54151a;
 }
 .release svg {
   color: var(--muted);
@@ -228,14 +216,6 @@ h1 {
   font-weight: 710;
   margin: 24px 0 22px -0.055em;
 }
-.intro p {
-  max-width: 455px;
-  color: var(--muted);
-  font-size: clamp(19px, 1.58vw, 22px);
-  line-height: 1.57;
-  letter-spacing: -0.033em;
-  font-weight: 490;
-}
 .actions {
   gap: 27px;
   margin-top: 35px;
@@ -244,7 +224,7 @@ h1 {
   gap: 22px;
   font-size: 15px;
   letter-spacing: -0.015em;
-  font-weight: 680;
+  font-weight: 600;
   background: var(--ink);
   color: var(--bg);
   padding: 15px 21px;
@@ -256,35 +236,18 @@ h1 {
     color: var(--bg);
   }
 }
-.terrain {
-  position: relative;
-  width: 106%;
-  margin-left: -2%;
-  aspect-ratio: 700/510;
-  pointer-events: none;
-}
 canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
-.terrain span {
-  position: absolute;
-  background: var(--bg);
-  border: 1px solid var(--rule);
-  padding: 4px 8px;
-  transform: translate(-50%, -100%);
-  border-radius: 4px;
-  font: 12px var(--mono);
-  box-shadow: 0 2px 3px #00000008;
-}
 .terminal {
   background: #1b1c1d;
   color: #f9f8f6;
-  border-radius: 15px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid #353636;
-  box-shadow: 0 9px 22px #24160409;
+  box-shadow: 0 4px 12px #0000000a;
 }
 .bar {
   padding: 0 30px;
@@ -330,7 +293,7 @@ canvas {
   color: #aeafb2;
   gap: 9px;
   font: 11px var(--mono);
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
 }
 .terminal [data-slot="tabs-panel"] {
   padding: 25px 31px;
@@ -399,17 +362,17 @@ pre {
   display: grid;
   grid-template-columns: 38% minmax(0, 1fr);
   gap: 4%;
-  padding: 88px 0;
+  padding: 48px 0;
 }
 .split + .split,
 footer {
   border-top: 1px solid var(--rule);
 }
 h2 {
-  font-size: 44px;
+  font-size: 36px;
   line-height: 1.12;
-  letter-spacing: -0.065em;
-  font-weight: 700;
+  letter-spacing: -0.048em;
+  font-weight: 600;
 }
 .split p,
 .split li {
@@ -489,25 +452,11 @@ footer {
   .wrap {
     width: 90%;
   }
-  .hero {
-    padding: 68px 0;
-    grid-template-columns: 48% 52%;
-  }
-  .terrain {
-    width: 108%;
-    margin-left: -4%;
-  }
-  .intro p {
-    max-width: 360px;
-  }
   .actions {
     gap: 19px;
   }
   .primary {
     gap: 12px;
-  }
-  .terrain span {
-    font-size: 10px;
   }
   nav {
     gap: 22px;
@@ -532,18 +481,9 @@ footer {
   .tools {
     gap: 12px;
   }
-  .hero {
-    grid-template-columns: 1fr;
-    padding: 44px 0 22px;
-    gap: 24px;
-  }
   h1 {
     font-size: clamp(55px, 15.9vw, 88px);
     margin: 18px 0;
-  }
-  .intro p {
-    font-size: 18px;
-    max-width: 460px;
   }
   .actions {
     margin-top: 25px;
@@ -553,14 +493,6 @@ footer {
   .primary {
     padding: 13px 15px;
     font-size: 14px;
-  }
-  .terrain {
-    width: 100%;
-    margin: 0;
-  }
-  .terrain span {
-    font-size: 10px;
-    padding: 2px 5px;
   }
   .bar {
     padding: 0 16px;
@@ -595,7 +527,7 @@ footer {
     gap: 23px;
   }
   h2 {
-    font-size: 35px;
+    font-size: 30px;
   }
   .split p {
     margin: 12px 0;
@@ -791,10 +723,10 @@ footer {
   top: 8px;
 }
 .wrap {
-  width: min(1216px, 89%);
+  width: min(1240px, 90%);
 }
 header .wrap {
-  height: 74px;
+  height: 64px;
 }
 .tools img {
   width: 20px;
@@ -802,30 +734,9 @@ header .wrap {
 [data-theme="dark"] :is(.agent-row, .tools) img {
   filter: invert(1);
 }
-.hero {
-  grid-template-columns: 49% 51%;
-  padding: 64px 0;
-}
-.intro h1 {
-  font-size: clamp(44px, 5.04vw, 69px);
-  font-weight: 690;
-  letter-spacing: -0.072em;
-  line-height: 1.04;
-  margin: 24px 0 21px;
-}
-.intro em {
-  font-style: normal;
-  color: var(--hot);
-}
 :root {
   --hot: #b3370b;
   --orange: #f3541a;
-}
-.intro p {
-  font-size: clamp(17px, 1.35vw, 19px);
-  max-width: 455px;
-  letter-spacing: -0.023em;
-  line-height: 1.57;
 }
 .release {
   font-size: 12px;
@@ -835,7 +746,7 @@ header .wrap {
   width: 14px;
 }
 .installer {
-  margin-top: 19px;
+  margin-top: 16px;
   width: min(425px, 100%);
 }
 .installer [data-slot="tabs-list"] {
@@ -855,7 +766,7 @@ header .wrap {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px 8px 16px;
+  padding: 4px 8px 4px 16px;
   border: 1px solid var(--rule);
   border-radius: 8px;
   background: color-mix(in srgb, var(--surface) 66%, var(--bg));
@@ -876,21 +787,13 @@ header .wrap {
   color: var(--muted);
 }
 .actions {
-  margin-top: 23px;
+  margin-top: 20px;
 }
 .primary {
-  padding: 14px 19px;
+  padding: 12px 20px;
 }
 .actions .inline {
   gap: 9px;
-}
-.figure {
-  position: relative;
-  min-width: 0;
-}
-.terrain {
-  margin: -1% 0 0 -4%;
-  width: 108%;
 }
 .route {
   position: absolute;
@@ -898,20 +801,6 @@ header .wrap {
   width: 100%;
   height: 100%;
 }
-.terrain span {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  font-size: clamp(10px, 0.92vw, 13px);
-  padding: 5px 9px;
-  border-radius: 6px;
-  box-shadow: 0 2px 6px #39270d0b;
-}
-.terrain b {
-  font-size: 10px;
-  color: var(--hot);
-}
-.map-control,
 .agent-row,
 .agent-row a,
 .lab-heading,
@@ -922,48 +811,22 @@ footer div {
   display: flex;
   align-items: center;
 }
-.map-control {
-  justify-content: center;
-  gap: 16px;
-  margin-top: -3%;
-  position: relative;
-  font: 12px var(--mono);
-}
-.map-control b {
-  color: var(--hot);
-  margin-right: 5px;
-}
-.map-control button {
-  border: 1px solid var(--rule);
-  border-radius: 50%;
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-}
-.map-control button svg {
-  width: 15px;
-}
-.map-control span {
-  text-align: center;
-  width: 263px;
-}
 @media (prefers-reduced-motion: no-preference) {
   .route polyline {
     stroke-dasharray: 1;
-    animation: draw 1.35s ease-in-out both;
+    animation: draw 0.6s ease-out both;
   }
   .pin {
-    animation: appear 0.38s ease-out backwards;
+    animation: appear 0.16s ease-out backwards;
   }
   .pin1 {
-    animation-delay: 0.36s;
+    animation-delay: 0.16s;
   }
   .pin2 {
-    animation-delay: 0.72s;
+    animation-delay: 0.32s;
   }
   .pin3 {
-    animation-delay: 1.06s;
+    animation-delay: 0.48s;
   }
 }
 @keyframes draw {
@@ -984,14 +847,13 @@ footer div {
 }
 .agent-row {
   border-block: 1px solid var(--rule);
-  padding: 26px 0;
+  padding: 16px 0;
   justify-content: space-between;
 }
 .kicker {
   font: 12px var(--mono);
-  letter-spacing: 0.085em;
-  color: var(--hot);
-  margin-bottom: 14px;
+  color: var(--muted);
+  margin-bottom: 8px;
 }
 .agent-row .kicker {
   color: var(--muted);
@@ -999,12 +861,12 @@ footer div {
 }
 .agent-row a {
   gap: 10px;
-  font-size: 18px;
-  font-weight: 720;
-  letter-spacing: -0.04em;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: normal;
 }
 .agent-row img {
-  width: 26px;
+  width: 24px;
 }
 .agent-row a svg {
   width: 15px;
@@ -1027,12 +889,12 @@ footer div {
 .steps,
 .findings,
 .methods {
-  padding: 76px 0;
+  padding: 44px 0;
   border-bottom: 1px solid var(--rule);
 }
 .lab-heading {
   justify-content: space-between;
-  align-items: end;
+  align-items: center;
   gap: 24px;
   margin-bottom: 32px;
 }
@@ -1134,7 +996,7 @@ meter::-webkit-meter-optimum-value {
 .figures b {
   display: block;
   font-size: clamp(42px, 5vw, 71px);
-  letter-spacing: -0.065em;
+  letter-spacing: -0.048em;
   font-weight: 580;
   font-variant-numeric: tabular-nums;
 }
@@ -1255,18 +1117,8 @@ aside [aria-current] {
   .wrap {
     width: 92%;
   }
-  .hero {
-    grid-template-columns: 50% 50%;
-  }
-  .intro p {
-    max-width: 95%;
-  }
   .installer {
     width: min(96%, 410px);
-  }
-  .figure .terrain {
-    width: 103%;
-    margin-left: -2%;
   }
   .agent-row .inline {
     padding-left: 3%;
@@ -1282,18 +1134,8 @@ aside [aria-current] {
   .agent-row .inline {
     display: none;
   }
-  .intro h1 {
-    font-size: 4.95vw;
-  }
   .installer code {
     font-size: 12px;
-  }
-  .map-control {
-    gap: 6px;
-    font-size: 11px;
-  }
-  .map-control span {
-    width: auto;
   }
   .guide {
     grid-template-columns: 185px minmax(0, 1fr);
@@ -1310,18 +1152,6 @@ aside [aria-current] {
   header .wrap {
     height: auto;
   }
-  .hero {
-    grid-template-columns: 100%;
-    padding: 40px 0 32px;
-    gap: 22px;
-  }
-  .intro h1 {
-    font-size: clamp(32px, 9.6vw, 57px);
-    margin: 18px 0;
-  }
-  .intro p {
-    max-width: 470px;
-  }
   .installer {
     margin-top: 12px;
     width: min(100%, 410px);
@@ -1331,22 +1161,7 @@ aside [aria-current] {
     gap: 6px;
   }
   .installer code {
-    font-size: clamp(10px, 3.12vw, 13px);
-    letter-spacing: -0.025em;
-  }
-  .figure {
-    max-width: 510px;
-    margin: auto;
-    width: 100%;
-  }
-  .terrain span {
-    font-size: clamp(8px, 2.4vw, 12px);
-    padding: 4px 5px;
-    gap: 4px;
-  }
-  .map-control {
-    margin: 0;
-    justify-content: space-between;
+    font-size: clamp(11px, 3.12vw, 13px);
   }
   .agent-row {
     padding: 18px 0;
@@ -1371,7 +1186,7 @@ aside [aria-current] {
   .steps,
   .findings,
   .methods {
-    padding: 48px 0;
+    padding: 32px 0;
   }
   .lab-heading {
     display: block;
@@ -1474,7 +1289,454 @@ aside [aria-current] {
   .primary {
     gap: 8px;
   }
-  .map-control {
-    font-size: 10px;
+}
+/* The map and the terminal share a viewport so changing modes keeps the
+   current task and the controls in place. */
+.hero {
+  display: grid;
+  grid-template-columns: 46% minmax(0, 1fr);
+  border-inline: 1px solid var(--rule);
+  align-items: stretch;
+  padding: 0;
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 36px clamp(24px, 2.6vw, 36px);
+}
+.intro h1 {
+  font-size: clamp(40px, 4.6vw, 64px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 1.04;
+  margin: 16px 0;
+}
+.intro p {
+  color: var(--muted);
+  font-size: clamp(16px, 1.3vw, 18px);
+  letter-spacing: normal;
+  line-height: 1.5;
+  max-width: 440px;
+  font-weight: 400;
+}
+.release {
+  font-size: 12px;
+  gap: 8px;
+  color: var(--hot);
+}
+.release span {
+  padding-left: 8px;
+  border-left: 1px solid var(--rule);
+  color: var(--muted);
+}
+.intro em {
+  font-style: normal;
+  color: var(--hot);
+}
+.figure {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  border-left: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums;
+}
+.preview {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+}
+.preview-bar,
+.preview-bar [role="tab"],
+.map-control,
+.map-control button,
+.map-control span,
+.shell form {
+  display: flex;
+  align-items: center;
+}
+.preview-bar {
+  justify-content: space-between;
+  padding-inline: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.preview-bar [role="tablist"] {
+  gap: 24px;
+}
+.preview-bar [role="tab"] {
+  height: 48px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.preview-bar [role="tab"][data-selected] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.preview-bar > span {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.preview [role="tabpanel"] {
+  position: relative;
+  min-width: 0;
+  min-height: clamp(324px, 28vw, 384px);
+}
+.map-panel {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ink) 14%, transparent) 0.8px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+  display: grid;
+  place-items: center;
+}
+.terrain {
+  position: absolute;
+  width: min(94%, 428px);
+  aspect-ratio: 700/510;
+  pointer-events: none;
+}
+.terrain span {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  font: 12px var(--mono);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: clamp(11px, 0.94vw, 13px);
+  box-shadow: 0 2px 4px #0000000a;
+}
+.terrain b {
+  font-size: 11px;
+  color: var(--hot);
+}
+.map-control {
+  justify-content: center;
+  gap: 16px;
+  font: 12px var(--mono);
+  padding: 8px 16px;
+  border-top: 1px solid var(--rule);
+}
+.map-control button {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+}
+.map-control span {
+  gap: 12px;
+  justify-content: center;
+  min-width: 256px;
+}
+.map-control b {
+  color: var(--hot);
+  font-weight: 400;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.shell {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #191b1c;
+  color: #f9f8f6;
+  color-scheme: dark;
+  --scroll-thumb: #787c7e;
+  --scroll-hover: #ff9567;
+}
+.shell .cmd,
+.shell form {
+  padding: 8px 16px;
+  gap: 8px;
+  background: #232526;
+}
+.shell .cmd {
+  border-bottom: 1px solid #ffffff20;
+}
+.shell .cmd code,
+.shell pre,
+.shell pre code {
+  font: 13px/1.6 var(--mono);
+}
+.shell pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px 16px;
+  overscroll-behavior: contain;
+}
+.shell pre:focus-visible {
+  outline-offset: -2px;
+}
+.shell form {
+  border-top: 1px solid #ffffff20;
+  font: 14px var(--mono);
+  color: #ff9567;
+}
+.shell input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: #fff;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.shell input::placeholder {
+  color: #babbbd;
+}
+.shell form button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: #ffffff12;
+  color: #ff9567;
+}
+.shell form button:disabled {
+  color: #a1a5a7;
+  cursor: default;
+}
+.agent-row {
+  background: color-mix(in srgb, var(--surface) 76%, var(--bg));
+  border: 1px solid var(--rule);
+  position: relative;
+}
+.agent-row::before,
+.agent-row::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 11px;
+  height: 11px;
+  background:
+    linear-gradient(var(--muted) 0 0) center/100% 1px no-repeat,
+    linear-gradient(var(--muted) 0 0) center/1px 100% no-repeat;
+}
+.agent-row::after {
+  left: auto;
+  right: -6px;
+}
+@media (min-width: 761px) {
+  .agent-row {
+    padding: 16px clamp(24px, 2.6vw, 36px);
   }
+  .lab {
+    border-inline: 1px solid var(--rule);
+    padding: 28px clamp(24px, 2.6vw, 36px) 36px;
+  }
+  .lab-heading {
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .lab-heading p {
+    font-size: 14px;
+  }
+  .lab .bar {
+    padding: 0 24px;
+  }
+  .lab .bar [role="tab"] {
+    height: 48px;
+  }
+  .lab .terminal > .bar ~ [role="tabpanel"] {
+    padding: 16px 24px;
+  }
+  .lab .console {
+    margin: 12px -24px -16px;
+  }
+  .lab .cmd code {
+    font-size: 14px;
+  }
+  .lab .files {
+    padding: 20px;
+  }
+}
+@media (max-width: 980px) {
+  .preview-bar {
+    padding-inline: 12px;
+  }
+  .preview-bar [role="tablist"] {
+    gap: 12px;
+  }
+  .preview-bar [role="tab"] {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .preview-bar > span {
+    font-size: 11px;
+  }
+  .intro {
+    padding: 28px 20px;
+  }
+  .release {
+    font-size: 11px;
+  }
+  .map-control {
+    gap: 8px;
+  }
+  .intro .actions {
+    gap: 16px;
+  }
+  .intro .installer {
+    width: 100%;
+  }
+  .intro .installer code {
+    font-size: 12px;
+  }
+  .intro .installer [role="tabpanel"] {
+    padding: 4px 8px;
+    gap: 4px;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 100%;
+    border: 0;
+    gap: 24px;
+    padding: 24px 0;
+  }
+  .intro {
+    padding: 0;
+  }
+  .intro h1 {
+    font-size: clamp(36px, 10.6vw, 56px);
+  }
+  .intro p {
+    max-width: 480px;
+  }
+  .intro .installer {
+    width: min(100%, 420px);
+  }
+  .intro .installer code {
+    font-size: clamp(11px, 2.9vw, 13px);
+  }
+  .figure {
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .preview [role="tabpanel"] {
+    min-height: clamp(256px, 69vw, 372px);
+  }
+  .map-control {
+    justify-content: space-between;
+    padding: 8px;
+    gap: 4px;
+  }
+  .map-control span {
+    min-width: 0;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .map-control button {
+    flex: none;
+  }
+  .terrain {
+    width: min(96%, 480px);
+  }
+  .terrain span {
+    padding: 4px;
+    gap: 4px;
+  }
+  .agent-row {
+    padding: 16px 0;
+    background: none;
+    border-inline: 0;
+  }
+  .shell .cmd code,
+  .shell pre,
+  .shell pre code {
+    font-size: 12px;
+  }
+  .shell .cmd,
+  .shell form,
+  .shell pre {
+    padding: 8px 12px;
+  }
+  .shell input {
+    font-size: 16px;
+  }
+  .preview-bar [role="tab"] {
+    font-size: 12px;
+  }
+  .preview-bar > span {
+    font-size: 11px;
+  }
+  .lab .bar [role="tab"] {
+    height: 44px;
+  }
+}
+@media (max-width: 450px) {
+  .preview-bar [role="tab"] svg {
+    display: none;
+  }
+  .terrain span {
+    font-size: 11px;
+  }
+  .terrain .pin b {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .preview-bar > span {
+    display: none;
+  }
+  .intro .actions {
+    gap: 12px;
+  }
+  .intro .actions .inline {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .map-control span {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .release span {
+    max-width: 185px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .terrain {
+    width: min(35vw, 500px);
+  }
+}
+@media (min-width: 761px) and (max-width: 870px) {
+  .intro .installer code {
+    font-size: 11px;
+  }
+  .intro .installer [role="tabpanel"] > span {
+    display: none;
+  }
+  .terrain span {
+    padding: 4px;
+    gap: 4px;
+  }
+}
+.shell input:focus-visible {
+  outline: none;
+}
+.shell form:focus-within {
+  box-shadow: inset 0 -2px var(--orange);
+}
+.shell .cmd code {
+  min-width: 0;
 }
