@@ -42,10 +42,12 @@ export function checkedSource(root: string, entry: Source) {
 // external packages or files excluded from indexing are read by this host.
 export function navigation(root: string, entries: Source[]) {
   const ts = compiler();
+  // TypeScript can return forward slashes even for native Windows paths.
+  const keyOf = (file: string) => path.resolve(root, file);
   const files = new Map(entries.map((e) => [path.join(root, e.file), e]));
   const snapshots = new Map<string, ts.IScriptSnapshot>();
   function snapshot(filename: string) {
-    const key = path.resolve(root, filename);
+    const key = keyOf(filename);
     const entry = files.get(key);
     if (!entry) return;
     let s = snapshots.get(key);
@@ -66,18 +68,18 @@ export function navigation(root: string, entries: Source[]) {
       types: [],
     }),
     getScriptFileNames: () => [...files.keys()],
-    getScriptVersion: (f) => files.get(f)?.hash ?? "",
+    getScriptVersion: (f) => files.get(keyOf(f))?.hash ?? "",
     getScriptSnapshot: snapshot,
     getCurrentDirectory: () => root,
     getDefaultLibFileName: () => "",
-    fileExists: (f) => files.has(path.resolve(root, f)),
+    fileExists: (f) => files.has(keyOf(f)),
     readFile: (f) => {
       const s = snapshot(f);
       return s?.getText(0, s.getLength());
     },
     resolveModuleNames: (names, from) =>
       names.map((spec) => {
-        const local = files.get(from)?.targets[spec];
+        const local = files.get(keyOf(from))?.targets[spec];
         return typeof local === "string"
           ? { resolvedFileName: path.join(root, local) }
           : undefined;
@@ -125,12 +127,13 @@ export function navigation(root: string, entries: Source[]) {
         { file: string; line: number; kind: "import" | "use" | "export" }
       >();
       for (const ref of locations) {
-        const entry = files.get(ref.fileName);
+        const refPath = keyOf(ref.fileName);
+        const entry = files.get(refPath);
         const ast = service.getProgram()?.getSourceFile(ref.fileName);
         if (
           !entry ||
           !ast ||
-          (ref.fileName === filename && ref.textSpan.start === pos)
+          (refPath === filename && ref.textSpan.start === pos)
         )
           continue;
         const row =

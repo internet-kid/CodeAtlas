@@ -10,7 +10,7 @@ import { CodeAtlas } from "../dist/index.js";
 
 function fixture(t) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "edit-")));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }));
   const write = (file, src) => fs.writeFileSync(path.join(root, file), src);
   write("use-cart.ts", "export function useCart(){return {total:1}}");
   write("index.ts", "export {other} from './other'");
@@ -142,16 +142,20 @@ test(
       process.platform === "win32" || files ? null : fs.statSync(socket).ino;
     const before = inode();
     write("use-cart.ts", "export function useCart(){return {total:9}}");
-    const next = run("1");
-    assert.match(next.stdout, /total:9/);
-    assert.match(next.stderr, /transport=daemon/);
-    assert.equal(inode(), before);
-    assert.match(first.stderr, /sequence=1/);
-    assert.match(next.stderr, /sequence=2/);
-    assert.equal(
-      first.stderr.match(/worker=([0-9]+)/)?.[1],
-      next.stderr.match(/worker=([0-9]+)/)?.[1],
-    );
+    const worker = Number(first.stderr.match(/worker=([0-9]+)/)?.[1]);
+    assert.ok(worker > 1);
+    try {
+      const next = run("1");
+      assert.match(next.stdout, /total:9/);
+      assert.match(next.stderr, /transport=daemon/);
+      assert.equal(inode(), before);
+      assert.match(first.stderr, /sequence=1/);
+      assert.match(next.stderr, /sequence=2/);
+      assert.equal(worker, Number(next.stderr.match(/worker=([0-9]+)/)?.[1]));
+    } finally {
+      // The fixture's detached worker locks its working directory on Windows.
+      process.kill(worker, "SIGTERM");
+    }
   },
 );
 test(
